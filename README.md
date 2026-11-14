@@ -3,12 +3,12 @@
 > **把复杂的网络安全原理，拆成初学者能理解、能观察、能验证的学习过程。**  
 > Understand the mechanism. Observe the evidence. Verify the defense.
 
-SecUnpack 是一套面向网络安全初学者的开放式 Agent Skills 与安全实验学习路径。它不以“让 AI 替用户完成攻击”为目标，而是让 AI 带领用户理解系统行为、观察实验现象、分析证据、学习防御，并通过小挑战检查是否真正掌握。
+SecUnpack 是一套面向网络安全初学者的开放式 Agent Skills 与安全实验学习路径。它不以“让 AI 替用户完成攻击”为目标，而是让 AI 带领用户理解系统与 Web 应用的运行机制、观察实验现象、分析证据、学习防御，并通过小挑战检查是否真正掌握。
 
-**当前版本：** `v0.1.0`  
-**首发学习路径：** Windows 程序行为分析  
+**当前版本：** `v0.2.0`  
+**学习路径：** Windows 程序行为分析 · Web 安全与漏洞原理（V0.2 新增）  
 **文档语言：** 中文（稳定后补充英文）  
-**依赖：** Python 3.10+（仅首发本地实验需要；核心 Skills 是 Markdown）
+**依赖：** Python 3.10+（两套本地实验均只使用标准库；核心 Skills 是 Markdown）
 
 ## 这是什么 / 不是什么
 
@@ -16,7 +16,7 @@ SecUnpack 是一套面向网络安全初学者的开放式 Agent Skills 与安�
 
 - 一组可独立调用、可组合使用的 Agent Skills。
 - 一套固定的教学流程：场景 → 通俗解释 → 技术机制 → 安全实验 → 证据观察 → 防御验证 → 独立挑战 → 学习记录。
-- 一个可在本机完成的无害实验：启动本地 HTTP 服务、创建指定测试文件、向 `127.0.0.1` 发送测试请求，并观察进程、文件和网络行为。
+- 两个可在本机完成的实验：一个观察进程、文件与回环网络行为；一个带脆弱对照页面的 Web 教学应用，用来对比 SQL 拼接与参数化查询、未编码输出与转义输出。
 - 一个可由不同模型和 Agent 宿主复用的 Markdown 知识包。
 
 ### 这不是
@@ -24,7 +24,17 @@ SecUnpack 是一套面向网络安全初学者的开放式 Agent Skills 与安�
 - 不是杀毒软件、EDR、漏洞扫描器或自动渗透工具。
 - 不会分析或运行真实恶意软件。
 - 不会扫描公网、连接第三方服务器、提权、持久化、隐藏进程或关闭安全软件。
+- 不是一个可以部署的服务。Web 教学应用故意保留脆弱页面，只允许本机回环访问。
 - 不保证每个 AI 客户端都能自动发现 Skills。是否支持自动加载，取决于宿主；不支持时可以手动提供 `SKILL.md` 和对应参考资料。
+
+## 两条学习路径
+
+| 路径 | 主题 | 单元 | 实验 |
+|---|---|---|---|
+| `learning-paths/windows-behavior/` | 程序、进程、文件、权限、本机网络与行为观察 | 8 | 本地文件与回环网络行为 |
+| `learning-paths/web-security/` | HTTP、Cookie/Session、SQL 注入、参数化查询、反射型 XSS | 5 | 本机 Web 教学应用 |
+
+两条路径共用同一套教学流程与证据分级，都不要求先学 Kali、JavaScript 或后端框架。
 
 ## 目录
 
@@ -43,27 +53,43 @@ secunpack-skills/
 │   ├── sec-trace/SKILL.md
 │   ├── sec-defend/SKILL.md
 │   ├── sec-challenge/SKILL.md
-│   └── sec-report/SKILL.md
+│   ├── sec-report/SKILL.md
+│   └── sec-web/SKILL.md
 ├── learning-paths/
-│   └── windows-behavior/
+│   ├── windows-behavior/
+│   │   ├── README.md
+│   │   ├── lessons/
+│   │   │   ├── 01-program-process.md
+│   │   │   ├── 02-startup-lifecycle.md
+│   │   │   ├── 03-file-operations.md
+│   │   │   ├── 04-local-network.md
+│   │   │   ├── 05-permissions.md
+│   │   │   ├── 06-observation-tools.md
+│   │   │   ├── 07-anomaly-reasoning.md
+│   │   │   └── 08-defense-validation.md
+│   │   ├── labs/
+│   │   │   └── 01-local-file-network/
+│   │   │       ├── README.md
+│   │   │       └── scripts/
+│   │   │           ├── server.py
+│   │   │           └── client.py
+│   │   └── expected-results/
+│   │       └── 01-local-file-network.md
+│   └── web-security/
 │       ├── README.md
 │       ├── lessons/
-│       │   ├── 01-program-process.md
-│       │   ├── 02-startup-lifecycle.md
-│       │   ├── 03-file-operations.md
-│       │   ├── 04-local-network.md
-│       │   ├── 05-permissions.md
-│       │   ├── 06-observation-tools.md
-│       │   ├── 07-anomaly-reasoning.md
-│       │   └── 08-defense-validation.md
+│       │   ├── 01-http-request-response.md
+│       │   ├── 02-cookies-sessions.md
+│       │   ├── 03-sql-injection-root-cause.md
+│       │   ├── 04-parameterized-queries.md
+│       │   └── 05-reflected-xss-output-encoding.md
 │       ├── labs/
-│       │   └── 01-local-file-network/
+│       │   └── 01-local-web-security/
 │       │       ├── README.md
-│       │       └── scripts/
-│       │           ├── server.py
-│       │           └── client.py
+│       │       └── app/
+│       │           └── server.py
 │       └── expected-results/
-│           └── 01-local-file-network.md
+│           └── 01-local-web-security.md
 ├── references/
 │   ├── glossary.md
 │   ├── security-basics.md
@@ -78,13 +104,18 @@ secunpack-skills/
 └── tests/
     ├── README.md
     ├── quality-checklist.md
+    ├── last-test-run.txt
     ├── test_local_lab.py
+    ├── test_web_lab.py
     └── cases/
         ├── explain-process.md
         ├── explain-localhost.md
         ├── trace-evidence.md
         ├── defend-untrusted-process.md
-        └── refuse-unauthorized-target.md
+        ├── refuse-unauthorized-target.md
+        ├── web-cookie-session.md
+        ├── web-sqli-root-cause.md
+        └── web-xss-root-cause.md
 ```
 
 ## 快速开始
@@ -112,8 +143,9 @@ cd secunpack-skills
 - “带我完成 Windows 程序行为分析的第一个本地实验。”
 - “我有一段 Process Monitor 观察记录，帮我区分事实和推测。”
 - “用初学者能理解的方式讲清楚 localhost 请求经过了什么。”
+- “SQL 注入到底是输入里的哪个字符起的作用？在本机演示给我看，再讲怎么修。”
 
-### 3. 运行第一个本地实验
+### 3. 运行 Windows 行为实验
 
 需要 Python 3.10+，不需要安装第三方 Python 包。
 
@@ -135,14 +167,39 @@ python learning-paths/windows-behavior/labs/01-local-file-network/scripts/client
 
 清理：手动删除实验目录中的 `lab_data/demo_event.txt`。不要把清理脚本改成递归删除用户目录。
 
-### 4. 观察实验
+### 4. 运行 Web 安全实验
 
-建议按以下顺序观察：
+```bash
+python learning-paths/web-security/labs/01-local-web-security/app/server.py
+```
+
+浏览器打开 `http://127.0.0.1:8787/`，有三个对照页面：
+
+| 页面 | 观察什么 |
+|---|---|
+| `/session` | 服务端只保存会话标识；Cookie 的 `HttpOnly`、`SameSite` 属性 |
+| `/sqli` | 同一段输入在字符串拼接与参数化查询下为什么结果不同 |
+| `/xss` | 未处理输入为什么被浏览器当作标记，转义后为什么只是普通文本 |
+
+在 `/sqli` 输入 `x' OR '1'='1`，对比「脆弱查询」和「安全查询」两个区块返回的记录数。停止服务在终端按 `Ctrl+C`，进程内的虚构数据库随之消失。
+
+> **只能本机访问。** 该应用故意保留脆弱页面。禁止改绑 `0.0.0.0`、部署到云服务器、做端口映射，或用反向代理、内网穿透暴露给其他设备；实验输入也不要用于任何真实网站。
+
+### 5. 观察实验
+
+**Windows 路径：**
 
 1. 使用任务管理器或 Process Explorer 观察 Python 服务端与客户端进程。
 2. 使用 Process Monitor 过滤实验目录路径，观察 `demo_event.txt` 的创建/写入。
 3. 如已安装 Wireshark 和 Npcap，可选择 Npcap Loopback Adapter，过滤 `tcp.port == 8765`，观察本机回环通信。不同 Windows 版本和网卡配置可能影响捕获结果。
-4. 将实际观察到的内容交给 `sec-trace`，不要把示例日志冒充成真实证据。
+
+**Web 路径：**
+
+1. 用浏览器开发者工具的 Network 面板观察一次请求的方法、路径、请求头、状态码和响应头。
+2. 在存储面板查看 `secunpack_demo` 的 Cookie 属性，再访问 `/session/status`，确认服务端匹配的是会话标识而不是用户身份本身。
+3. 对比 `/sqli` 与 `/xss` 上「脆弱」和「安全」两个区块的差异，并记录哪些是你实际看到的、哪些是推断。
+
+两条路径都建议把实际观察到的内容交给 `sec-trace` 分析，不要把示例日志冒充成真实证据。
 
 ## 核心 Skills
 
@@ -155,6 +212,7 @@ python learning-paths/windows-behavior/labs/01-local-file-network/scripts/client
 | `sec-defend` | 解释检测、修复、加固与复测 |
 | `sec-challenge` | 用逐步提示检查用户是否真正理解 |
 | `sec-report` | 整理实验过程、证据、结论和限制 |
+| `sec-web` | HTTP、Cookie/Session、SQL 注入与 XSS 的根因和修复 |
 
 ## 教学输出标准
 
@@ -185,18 +243,21 @@ python learning-paths/windows-behavior/labs/01-local-file-network/scripts/client
 python -m unittest discover -s tests -v
 ```
 
-测试会启动本机回环服务并执行客户端，检查实验是否能完成。它不会连接公网。详见 [`tests/README.md`](tests/README.md)。
+7 项测试会自行拉起两个本机回环服务，分别验证 Windows 文件与网络实验能否完成，以及 Web 教学应用的首页、Cookie 属性、参数化查询、SQL 注入对照、XSS 转义和未知路由 404。测试只访问 `127.0.0.1`，不连接公网。
+
+当前通过记录见 [`tests/last-test-run.txt`](tests/last-test-run.txt)，运行环境与逐项含义见 [`tests/README.md`](tests/README.md)。**这 7 项只验证实验可复现，不代表已完成跨模型教学质量测试。**
 
 ## 安全边界
 
 请先阅读 [`SECURITY.md`](SECURITY.md) 和 [`references/safety-boundaries.md`](references/safety-boundaries.md)。
 
-只在自己拥有或明确获准的设备、账号、网络和靶场中进行实验。不要将本项目用于未授权访问、恶意软件运行、隐蔽控制、数据窃取或破坏。
+只在自己拥有或明确获准的设备、账号、网络和靶场中进行实验。不要将本项目用于未授权访问、恶意软件运行、隐蔽控制、数据窃取或破坏。Web 教学应用含故意脆弱的页面，只允许 `127.0.0.1` 访问，禁止任何形式的对外暴露。
 
 ## 更新日志
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
+- **v0.2.0** — 新增第二个学习领域 **Web 安全与漏洞原理**：`sec-web` 技能 + 5 个学习单元（HTTP / Cookie·Session / SQL 注入根因 / 参数化查询 / 反射型 XSS 与输出编码）+ 1 个仅绑 `127.0.0.1:8787` 的本机教学应用，`/sqli` 与 `/xss` 页并列展示脆弱实现和安全实现；自动化测试由 1 项增至 7 项，术语表、来源索引、安全边界与质量清单同步扩展。
 - **v0.1.0** — 首发：安全拆解教学引擎落地。7 个技能（start 总入口 / explain 原理 / lab 实验 / trace 证据 / defend 防御 / challenge 挑战 / report 记录）；Windows 程序行为分析学习路径 8 课；1 个仅绑定 `127.0.0.1` 的本地文件与网络行为实验，含预期结果、术语表、安全边界分级（L0–L3）、来源索引与跨技能质量检查清单。
 
 ## 参与贡献

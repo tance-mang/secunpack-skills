@@ -26,6 +26,25 @@
 - Python `urllib.request`：
   https://docs.python.org/3/library/urllib.request.html
 
+## Web 安全
+
+- OWASP Top 10：
+  https://owasp.org/www-project-top-ten/
+- OWASP SQL Injection Prevention Cheat Sheet：
+  https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+- OWASP Cross Site Scripting Prevention Cheat Sheet：
+  https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+- OWASP Web Security Testing Guide：
+  https://owasp.org/www-project-web-security-testing-guide/
+- MDN HTTP 概览：
+  https://developer.mozilla.org/en-US/docs/Web/HTTP
+- MDN HTTP Cookies：
+  https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies
+- Python `sqlite3`：
+  https://docs.python.org/3/library/sqlite3.html
+- Python `html.escape`：
+  https://docs.python.org/3/library/html.html#html.escape
+
 ## 安全方法与知识框架
 
 - OWASP：

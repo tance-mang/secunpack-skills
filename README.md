@@ -1,11 +1,11 @@
 # SecUnpack · 安全拆解工坊
 
-> **把复杂的网络安全原理，拆成初学者能理解、能观察、能验证的学习过程。**  
+> **安全教学与个人安全研究：理解原理、整理证据，在授权范围内形成可审核的报告。**
 > Understand the mechanism. Observe the evidence. Verify the defense.
 
-SecUnpack 是一套面向网络安全初学者的开放式 Agent Skills 与安全实验学习路径。它不以“让 AI 替用户完成攻击”为目标，而是让 AI 带领用户理解系统与 Web 应用的运行机制、观察实验现象、分析证据、学习防御，并通过小挑战检查是否真正掌握。
+SecUnpack 提供开放式 Agent Skills、安全实验学习路径，以及面向个人安全研究员的轻量离线研究工作流。V0.3 在保留教学内容的基础上，新增本地任务、扫描结果导入、证据索引、政策预检查和报告草稿。它不以“让 AI 替用户完成攻击”为目标，而是让 AI 带领用户理解系统与 Web 应用的运行机制、观察实验现象、分析证据、学习防御，并通过小挑战检查是否真正掌握。
 
-**当前版本：** `v0.2.0`  
+**当前版本：** `v0.3.0`
 **学习路径：** Windows 程序行为分析 · Web 安全与漏洞原理（V0.2 新增）  
 **文档语言：** 中文（稳定后补充英文）  
 **依赖：** Python 3.10+（两套本地实验均只使用标准库；核心 Skills 是 Markdown）
@@ -26,6 +26,20 @@ SecUnpack 是一套面向网络安全初学者的开放式 Agent Skills 与安�
 - 不会扫描公网、连接第三方服务器、提权、持久化、隐藏进程或关闭安全软件。
 - 不是一个可以部署的服务。Web 教学应用故意保留脆弱页面，只允许本机回环访问。
 - 不保证每个 AI 客户端都能自动发现 Skills。是否支持自动加载，取决于宿主；不支持时可以手动提供 `SKILL.md` 和对应参考资料。
+
+## V0.3 研究工作流
+
+导入已有扫描结果 → 保存疑似线索及 HTTP 证据 → 核对结构化项目规则 → 生成 Markdown 草稿 → 本地页面查看。无需 API Key，只使用 Python 标准库与 SQLite。
+
+| 能力 | 当前边界 |
+|---|---|
+| 任务与范围 | 记录授权说明；代码检查协议、主机、端口和路径，越界整批拒绝 |
+| 导入 | Nuclei JSON/JSONL、Burp HTTP history XML；不执行扫描 |
+| 证据 | 本地存储、基础脱敏；默认疑似，人工确认需填写依据 |
+| 政策 | 结构化规则预检查；自由文本保留为规则不足，不自动推断条款 |
+| 报告与页面 | Markdown 草稿、127.0.0.1 只读页面；不自动提交 |
+
+[运行虚构演示与查看已知限制](research/README.md)。AI 接口、主动验证和任务编辑界面尚未实现。
 
 ## 两条学习路径
 
@@ -243,9 +257,11 @@ python learning-paths/web-security/labs/01-local-web-security/app/server.py
 python -m unittest discover -s tests -v
 ```
 
-7 项测试会自行拉起两个本机回环服务，分别验证 Windows 文件与网络实验能否完成，以及 Web 教学应用的首页、Cookie 属性、参数化查询、SQL 注入对照、XSS 转义和未知路由 404。测试只访问 `127.0.0.1`，不连接公网。
+原有 7 项实验测试会自行拉起两个本机回环服务，分别验证 Windows 文件与网络实验能否完成，以及 Web 教学应用的首页、Cookie 属性、参数化查询、SQL 注入对照、XSS 转义和未知路由 404。测试只访问 `127.0.0.1`，不连接公网。
 
-当前通过记录见 [`tests/last-test-run.txt`](tests/last-test-run.txt)，运行环境与逐项含义见 [`tests/README.md`](tests/README.md)。**这 7 项只验证实验可复现，不代表已完成跨模型教学质量测试。**
+V0.3 新增 6 项研究工作流测试，当前共 13 项通过，见 [V0.3 实际运行记录](tests/v0.3-test-run.txt)。未进行跨模型教学测试或浏览器人工视觉验收。
+
+V0.2 历史通过记录见 [`tests/last-test-run.txt`](tests/last-test-run.txt)，运行环境与逐项含义见 [`tests/README.md`](tests/README.md)。**这 7 项只验证实验可复现，不代表已完成跨模型教学质量测试。**
 
 ## 安全边界
 
@@ -275,3 +291,7 @@ python -m unittest discover -s tests -v
 ## 许可证
 
 本项目原创文本与示例代码采用 MIT License，第三方引用材料仍受其各自许可证约束。详见 [`LICENSE`](LICENSE)。
+
+## V0.3 离线研究工作流
+
+新增独立 Python/SQLite 模块，支持任务授权范围、扫描记录导入、证据索引、政策预检查、报告草稿及本地只读页面。教学 Skills 不具备自动扫描能力。使用方法与已知限制见 [版本说明](research/README.md)。实际测试见 [V0.3 测试记录](tests/v0.3-test-run.txt)。

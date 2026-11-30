@@ -10,3 +10,6 @@ Thumbs.db
 # Generated local lab data (keep only the folder marker if desired)
 learning-paths/windows-behavior/labs/01-local-file-network/lab_data/*
 !learning-paths/windows-behavior/labs/01-local-file-network/lab_data/.gitkeep
+
+# Local research evidence (may contain credentials)
+research-local.sqlite*

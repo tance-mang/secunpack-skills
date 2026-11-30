@@ -55,3 +55,11 @@ Before returning the report, check:
 - Are limitations visible?
 - Is the cleanup narrow and safe?
 - Has sensitive information been removed?
+
+## 专业漏洞报告（V0.3 离线扩展）
+
+保留以上教学报告流程。研究记录使用 `python -m research report FINDING_ID POLICY_ID`。
+报告必须标为草稿，包含摘要、资产、授权范围、复现条件、HTTP 证据及来源时间、
+技术影响、修复建议、验证状态和未知信息。来源命中默认 suspected，不可自动声称已证实。
+人工确认需记录审核人及具体证据依据；CWE/CVSS 无充分依据时留空。
+政策预检查不代表平台收录或奖励承诺。不自动提交，不调用扫描器或外部 AI。

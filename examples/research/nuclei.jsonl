@@ -1,0 +1,1 @@
+{"template-id":"illustrative-only","info":{"name":"ILLUSTRATIVE EXAMPLE 反射标记线索","severity":"medium"},"matched-at":"http://127.0.0.1:8787/xss","timestamp":"2026-11-30T00:00:00Z","request":"GET /xss?q=hello HTTP/1.1\r\nHost: 127.0.0.1:8787\r\nCookie: demo=secret","response":"HTTP/1.1 200 OK\r\n\r\nhello"}

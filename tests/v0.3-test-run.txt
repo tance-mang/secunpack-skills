@@ -1,0 +1,22 @@
+test_server_and_client_are_loopback_only_and_complete (test_local_lab.LocalLabIntegrationTests.test_server_and_client_are_loopback_only_and_complete) ... ok
+test_atomic_rejection (test_research.ResearchTests.test_atomic_rejection) ... ok
+test_end_to_end_and_ui (test_research.ResearchTests.test_end_to_end_and_ui) ... 127.0.0.1 - - [30/Nov/2026 21:13:46] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 21:13:46] "GET /report/2/3 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 21:13:46] code 403, message Forbidden
+127.0.0.1 - - [30/Nov/2026 21:13:46] "GET / HTTP/1.1" 403 -
+ok
+test_parsers (test_research.ResearchTests.test_parsers) ... ok
+test_redaction (test_research.ResearchTests.test_redaction) ... ok
+test_scope (test_research.ResearchTests.test_scope) ... ok
+test_unknown_policy (test_research.ResearchTests.test_unknown_policy) ... ok
+test_cookie_flags (test_web_lab.WebLabIntegrationTests.test_cookie_flags) ... ok
+test_homepage (test_web_lab.WebLabIntegrationTests.test_homepage) ... ok
+test_local_sqli_demo_contrasts_unsafe_and_parameterized (test_web_lab.WebLabIntegrationTests.test_local_sqli_demo_contrasts_unsafe_and_parameterized) ... ok
+test_parameterized_query_page (test_web_lab.WebLabIntegrationTests.test_parameterized_query_page) ... ok
+test_unknown_route_404 (test_web_lab.WebLabIntegrationTests.test_unknown_route_404) ... ok
+test_xss_safe_output_escapes_markup (test_web_lab.WebLabIntegrationTests.test_xss_safe_output_escapes_markup) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.126s
+
+OK

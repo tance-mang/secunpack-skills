@@ -110,6 +110,12 @@ class Store:
         with self.db:
             for r in rows:
                 raw = json.dumps(r, ensure_ascii=False)
+                digest = hashlib.sha256(raw.encode()).hexdigest()
+                existing = self.db.execute('SELECT finding FROM evidence WHERE sha256=?', (digest,)).fetchall()
+                duplicate = next((i for (i,) in existing if self.get(i, 'finding')['task'] == int(task)), None)
+                if duplicate is not None:
+                    ids.append(duplicate)
+                    continue
                 r = {k: redact(v) if isinstance(v, str) else v for k,v in r.items()}
                 r.update(task=int(task), imported=now(), verification='suspected', confidence='unverified-source', cwe=None, cvss=None, unknowns=['扫描器命中不等于漏洞成立', '技术影响及复现条件尚待人工验证'], next_step='在原授权范围内人工核对请求、响应与影响')
                 ident = self.add('finding', r)
@@ -123,7 +129,7 @@ class Store:
         f = self.get(finding, 'finding')
         if status == 'confirmed' and not (f['request'] and f['response']):
             raise ValueError('缺少请求或响应，不能确认为漏洞')
-        f['verification'] = status
+        f['verification'] = {'confirmed':'inconclusive','rejected':'false_positive'}.get(status,status)
         f['confidence'] = 'human-reviewed; not independently verified by software'
         f.setdefault('reviews', []).append(dict(status=status, reviewer=redact(reviewer), rationale=redact(rationale), time=now()))
         with self.db:
@@ -139,6 +145,14 @@ class Store:
                 if not isinstance(rules[key], list): raise ValueError('范围需为 URL 数组')
                 for s in rules[key]: urlkey(s)
         if rules.get('minimum') not in (None,'info','low','medium','high','critical'): raise ValueError('无效最低严重度')
+        for key in ('excluded_types', 'special_restrictions'):
+            if key in rules and (not isinstance(rules[key],list) or any(not isinstance(v,str) for v in rules[key])):
+                raise ValueError(key + ' 必须为字符串数组')
+        for key in ('source','reward_limits'):
+            if key in rules and (not isinstance(rules[key],str) or not rules[key].strip()): raise ValueError(key + ' 不能为空')
+        if 'source_date' in rules:
+            try: datetime.strptime(rules['source_date'], '%Y-%m-%d')
+            except (ValueError,TypeError): raise ValueError('来源核对日期必须为 YYYY-MM-DD')
         with self.db: return self.add('policy', dict(task=int(task), rules=rules, imported=now()))
 
     def check(self, finding, policy):
@@ -147,14 +161,19 @@ class Store:
         r = p['rules']; status = '需要复核'; reason = '证据未经人工验证'
         if matches(f['target'], r.get('excluded', [])) or ('scope' in r and not matches(f['target'], r['scope'])):
             status, reason = '范围外', '不符合项目资产范围'
+        elif f['type'] in r.get('excluded_types', []):
+            status, reason = '不符合已知规则', '漏洞类型被项目明确排除'
+        elif r.get('special_restrictions'):
+            status, reason = '需要复核', '特殊测试限制需人工检查：' + str(r['special_restrictions'])
         elif not all(k in r for k in ('scope','excluded','minimum','source','source_date','reward_limits')):
             status, reason = '规则不足', '缺少结构化规则或来源日期；不推断未知条款'
-        elif f['severity'] in ['info','low','medium','high','critical'] and ['info','low','medium','high','critical'].index(f['severity']) < ['info','low','medium','high','critical'].index(r['minimum']):
-            status, reason = '不符合已知规则', '来源严重度低于政策门槛，严重度仍需复核'
-        elif f['verification'] == 'confirmed': status, reason = '可考虑提交', '人工确认且通过已知结构化条件，最终由项目决定'
-        return dict(status=status, reason=reason, severity=f['severity'], acceptance='未由平台确认', reward='未知；限制：' + str(r.get('reward_limits', '未知')))
+        elif r.get('minimum') not in (None, 'info'):
+            status, reason = '需要复核', '技术严重度 Unknown，不能用扫描器等级代替门槛判断'
+        elif f['verification'] == 'validated': status, reason = '可考虑提交', '内置案例已验证，仍需人工核对政策及实际影响'
+        return dict(status=status, reason=reason, severity='unknown', scanner_severity=f['severity'], acceptance='未由平台确认', reward='未知；限制：' + str(r.get('reward_limits', '未知')))
 
     def report(self, finding, policy):
         f = self.get(finding, 'finding'); t = self.get(f['task'], 'task')
         sections = {'漏洞摘要': f['type'], '资产': f['target'], '授权范围': t, '复现条件': '未知，待人工填写；导入请求不等于已复现', '证据及来源时间': f, '技术影响': '尚未独立验证', '修复建议': '根据确认后的根因制定修复并在原授权范围复测', '验证状态': f['verification'], '平台预检查': self.check(finding, policy), '未知信息': f['unknowns']}
+        sections.update({'漏洞类型与 CWE': {'type':f['type'], 'cwe':f['cwe']}, '严重等级及依据':'Unknown；扫描器等级不等于已评估的技术严重度', '复现步骤与验证记录':f.get('validations', []), '实际影响与限制':'仅内置虚构靶场观察；不推断真实资产影响', '需要人工复核的问题':f['unknowns']})
         return '# 漏洞报告草稿（用户审核后自行提交）\n\n' + '\n\n'.join('## '+k+'\n\n    '+redact(json.dumps(v, ensure_ascii=False, indent=2)).replace('\n','\n    ') for k,v in sections.items())

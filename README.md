@@ -295,3 +295,11 @@ V0.2 历史通过记录见 [`tests/last-test-run.txt`](tests/last-test-run.txt)�
 ## V0.3 离线研究工作流
 
 新增独立 Python/SQLite 模块，支持任务授权范围、扫描记录导入、证据索引、政策预检查、报告草稿及本地只读页面。教学 Skills 不具备自动扫描能力。使用方法与已知限制见 [版本说明](research/README.md)。实际测试见 [V0.3 测试记录](tests/v0.3-test-run.txt)。
+
+## 2026-12-03 工作流完善
+
+新增 sec-scan、sec-verify、sec-triage、sec-retest，现共 12 个 Skills。支持内置处理器的确定性验证、安全实现复测、精确去重及 JSON Finding 导出。操作见 [工作流](workflows/research.md)。SQL 注入案例验证查询差异；XSS 案例仅验证 HTML 编码条件，未做浏览器脚本执行验证。仍不是独立自主 Agent。最新测试见 tests/v0.3-workflow-test-run.txt，旧测试记录保留。
+
+### 2026-12-04 验收更新
+
+当前共 21 项自动化测试通过，记录见 [最终测试记录](tests/v0.3-final-test-run.txt)。复测要求已有同案例验证基线；政策日期、数组和 Finding 嵌套证据校验已补充。严重度 Unknown 时保留人工复核，不用扫描器等级代替技术评估。自由文本政策语义提取、浏览器脚本执行验证与通用外部验证尚未实现。

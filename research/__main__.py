@@ -40,6 +40,9 @@ def main():
     for name in ('check','report'):
         r = sub.add_parser(name); r.add_argument('finding', type=int); r.add_argument('policy', type=int)
     r = sub.add_parser('review'); r.add_argument('finding', type=int); r.add_argument('status'); r.add_argument('reviewer'); r.add_argument('rationale')
+    for name in ('verify', 'retest'):
+        r = sub.add_parser(name); r.add_argument('finding',type=int); r.add_argument('case',choices=('sqli','xss'))
+    r = sub.add_parser('export'); r.add_argument('finding',type=int)
     sub.add_parser('list'); sub.add_parser('serve')
     a = p.parse_args()
     if a.command == 'serve':
@@ -57,6 +60,12 @@ def main():
         elif a.command == 'import': result = store.ingest(a.task,data,a.format)
         elif a.command == 'policy': result = store.policy(a.task,data)
         elif a.command == 'review': result = store.review(a.finding,a.status,a.reviewer,a.rationale)
+        elif a.command in ('verify','retest'):
+            from .validation import verify
+            result = verify(store,a.finding,a.case,a.command == 'retest')
+        elif a.command == 'export':
+            from .validation import export
+            result = export(store,a.finding)
         elif a.command == 'check': result = store.check(a.finding,a.policy)
         elif a.command == 'report': result = store.report(a.finding,a.policy)
         else: result = store.records()

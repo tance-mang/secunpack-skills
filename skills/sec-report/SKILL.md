@@ -63,3 +63,5 @@ Before returning the report, check:
 技术影响、修复建议、验证状态和未知信息。来源命中默认 suspected，不可自动声称已证实。
 人工确认需记录审核人及具体证据依据；CWE/CVSS 无充分依据时留空。
 政策预检查不代表平台收录或奖励承诺。不自动提交，不调用扫描器或外部 AI。
+
+确定性本机验证后，报告附带 validations 输入/输出、来源和时间。validated 仅代表内置案例条件成立；不要扩展为真实资产影响。技术严重度 Unknown 与 scanner_severity 分开。复测 false_positive 保留原始验证历史。

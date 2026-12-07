@@ -13,3 +13,7 @@ learning-paths/windows-behavior/labs/01-local-file-network/lab_data/*
 
 # Local research evidence (may contain credentials)
 research-local.sqlite*
+
+work/
+integrations/burp-extension/build/
+integrations/burp-extension/.gradle/

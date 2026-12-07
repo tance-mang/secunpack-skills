@@ -66,7 +66,7 @@ def parse(data, fmt):
             def body(item, name):
                 e = item.find(name)
                 if e is None: return ''
-                return base64.b64decode(e.text or '', validate=True).decode('utf-8', 'replace') if e.get('base64') == 'true' else e.text or ''
+                return base64.b64decode(e.text or '', validate=True).decode('utf-8', 'backslashreplace') if e.get('base64') == 'true' else e.text or ''
             return [dict(type='HTTP 观察记录', target=i.findtext('url'), source='burp', source_time=i.findtext('time'), request=body(i, 'request'), response=body(i, 'response'), severity='unknown') for i in root.findall('item')]
         raise ValueError('不支持格式：仅 nuclei JSON/JSONL、burp-xml HTTP history；Burp 项目文件和裸 HTTP 文本不支持')
     except (KeyError, TypeError, AttributeError, ET.ParseError, json.JSONDecodeError) as exc:

@@ -303,3 +303,13 @@ V0.2 历史通过记录见 [`tests/last-test-run.txt`](tests/last-test-run.txt)�
 ### 2026-12-04 验收更新
 
 当前共 21 项自动化测试通过，记录见 [最终测试记录](tests/v0.3-final-test-run.txt)。复测要求已有同案例验证基线；政策日期、数组和 Finding 嵌套证据校验已补充。严重度 Unknown 时保留人工复核，不用扫描器等级代替技术评估。自由文本政策语义提取、浏览器脚本执行验证与通用外部验证尚未实现。
+
+## V0.4 工作台（开发中）
+
+双击 `Start-SecUnPack.cmd` 或运行 `python -m research.workbench`，浏览器访问本地可操作工作台。支持创建任务、文件导入、验证、政策检查和报告下载。完整范围、运行方式及未完成项目见 [开发记录](research/WORKBENCH.md)。AI Provider、pcap 解析和实验服务启停尚未接入。
+
+## V0.4 集成增量（实际验证范围）
+
+可运行工作台：双击 Start-SecUnpack.cmd。新增选定记录 Burp Bridge、内存 AI 配置/预览/确认发送、工具路径配置、离线 TShark 调用和本项目实验进程启停。Burp 扩展源码与安装说明见 [独立扩展](integrations/burp-extension/README.md)。无 AI 时核心流程仍可运行。
+
+当前仍是 V0.4 待验收版本：Python 自动化记录见 tests/v0.4-bridge-test-run.txt；JAR 使用 javac/jar 构建成功。未执行 Gradle/JUnit、真实 Burp GUI、真实模型、真实 TShark 抓包和浏览器人工端到端验收，不能把这些描述为通过。

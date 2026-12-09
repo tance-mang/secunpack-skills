@@ -1,5 +1,6 @@
 """Authenticated one-way HTTP evidence bridge; credentials live only in memory."""
 import base64
+import hashlib
 import json
 import secrets
 import time
@@ -32,6 +33,7 @@ class Bridge:
                     content=base64.b64decode(value,validate=True)
                     if len(content)>512*1024:raise ValueError('单条消息过大')
                     raw[key]=value
+                    raw[key+'_sha256']=hashlib.sha256(content).hexdigest()
                     ET.SubElement(item,key,base64='true').text=value
                 # Reuse the existing parser, scope check and Finding storage.
                 before=store.db.execute("SELECT COUNT(*) FROM records WHERE kind='finding'").fetchone()[0]

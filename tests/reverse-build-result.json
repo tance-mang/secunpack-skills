@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-09",
+  "command": "gcc -O0 -g examples/reverse/sample.c -o examples/reverse/sample.exe",
+  "exit": 0,
+  "stderr": "",
+  "executed": false,
+  "sha256": "72257c611a210a9cc5135e3eb36010e659c211446d40418a5b3d714ce04be865"
+}

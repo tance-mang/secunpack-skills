@@ -16,7 +16,7 @@ class Provider:
         return {'configured':True,'calls':0,'limit':limit}
     def preview(self,f):
         self.pending=redact(json.dumps({k:redact(f.get(k,'')) for k in ('type','verification','unknowns','request','response')},ensure_ascii=False))[:12000]
-        return {'preview':self.pending,'notice':'请核对脱敏内容，确认后发送；不改变验证状态'}
+        return {'preview':self.pending,'destination':self.config['base'] if self.config else None,'notice':'请核对脱敏内容，确认后发送；不改变验证状态'}
     def send(self):
         if not self.config or not self.pending:raise ValueError('请先配置并预览')
         if self.calls>=self.config['limit']:raise ValueError('调用预算已耗尽')

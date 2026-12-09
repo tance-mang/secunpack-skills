@@ -67,7 +67,16 @@ def parse(data, fmt):
                 e = item.find(name)
                 if e is None: return ''
                 return base64.b64decode(e.text or '', validate=True).decode('utf-8', 'backslashreplace') if e.get('base64') == 'true' else e.text or ''
-            return [dict(type='HTTP 观察记录', target=i.findtext('url'), source='burp', source_time=i.findtext('time'), request=body(i, 'request'), response=body(i, 'response'), severity='unknown') for i in root.findall('item')]
+            rows = []
+            for i in root.findall('item'):
+                raw_bytes = {}
+                for name in ('request', 'response'):
+                    element = i.find(name)
+                    content = None if element is None else (base64.b64decode(element.text or '', validate=True) if element.get('base64') == 'true' else (element.text or '').encode('utf-8'))
+                    raw_bytes[name] = None if content is None else base64.b64encode(content).decode('ascii')
+                    raw_bytes[name + '_sha256'] = None if content is None else hashlib.sha256(content).hexdigest()
+                rows.append(dict(type='HTTP 观察记录', target=i.findtext('url'), source='burp', source_time=i.findtext('time'), request=body(i, 'request'), response=body(i, 'response'), response_present=i.find('response') is not None, severity='unknown', _raw_bytes=raw_bytes))
+            return rows
         raise ValueError('不支持格式：仅 nuclei JSON/JSONL、burp-xml HTTP history；Burp 项目文件和裸 HTTP 文本不支持')
     except (KeyError, TypeError, AttributeError, ET.ParseError, json.JSONDecodeError) as exc:
         raise ValueError('记录格式无效: ' + str(exc)) from exc
@@ -116,12 +125,52 @@ class Store:
                 if duplicate is not None:
                     ids.append(duplicate)
                     continue
+                raw_bytes = r.pop('_raw_bytes', None)
                 r = {k: redact(v) if isinstance(v, str) else v for k,v in r.items()}
+                if raw_bytes:
+                    r['message_hashes'] = {k: v for k, v in raw_bytes.items() if k.endswith('_sha256')}
                 r.update(task=int(task), imported=now(), verification='suspected', confidence='unverified-source', cwe=None, cvss=None, unknowns=['扫描器命中不等于漏洞成立', '技术影响及复现条件尚待人工验证'], next_step='在原授权范围内人工核对请求、响应与影响')
                 ident = self.add('finding', r)
                 self.db.execute('INSERT INTO evidence VALUES (?,?,?)', (ident, raw, hashlib.sha256(raw.encode()).hexdigest()))
                 ids.append(ident)
         return ids
+
+    def ingest_burp_summary(self, task, text):
+        """UI batch import with per-record outcomes; retain strict ingest API."""
+        if len(text.encode('utf-8')) > 2 * 1024 * 1024:
+            raise ValueError('XML 超过 2 MiB')
+        if '<!DOCTYPE' in text.upper() or '<!ENTITY' in text.upper():
+            raise ValueError('禁止 XML 实体')
+        try:
+            root = ET.fromstring(text)
+        except ET.ParseError as exc:
+            raise ValueError('Burp XML 格式无效') from exc
+        if root.tag != 'items' or not root.findall('item'):
+            raise ValueError('需要包含 item 的 Burp HTTP history items XML；不支持项目文件')
+        if len(root) > 1000:
+            raise ValueError('每批最多 1000 条')
+        t = self.get(task, 'task')
+        if t['status'] != 'active':
+            raise ValueError('任务未激活')
+        result = dict(imported=0, duplicates=0, out_of_scope=0, failed=0, items=[])
+        for index, item in enumerate(root.findall('item')):
+            try:
+                single = ET.Element('items'); single.append(item)
+                payload = ET.tostring(single, encoding='unicode')
+                row = parse(payload, 'burp-xml')[0]
+                if not matches(row['target'], t['scope']) or matches(row['target'], t['prohibited']):
+                    result['out_of_scope'] += 1
+                    result['items'].append(dict(index=index, status='out_of_scope', reason='超出任务授权范围'))
+                    continue
+                before = self.db.total_changes
+                ident = self.ingest(task, payload, 'burp-xml')[0]
+                status = 'imported' if self.db.total_changes > before else 'duplicates'
+                result[status] += 1
+                result['items'].append(dict(index=index, status=status, finding=ident))
+            except (ValueError, TypeError, KeyError):
+                result['failed'] += 1
+                result['items'].append(dict(index=index, status='failed', reason='记录格式或编码无效'))
+        return result
 
     def review(self, finding, status, reviewer, rationale):
         if status not in ('suspected', 'confirmed', 'rejected') or not reviewer.strip() or not rationale.strip():

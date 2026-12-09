@@ -14,6 +14,8 @@ class WorkbenchTests(unittest.TestCase):
     def post(self,name,data,token=None):
         return json.load(urlopen(Request(self.base+'/api/'+name,data=json.dumps(data).encode(),headers={'Content-Type':'application/json','Origin':self.base,'X-CSRF-Token':self.token if token is None else token})))['result']
     def test_complete_without_ai(self):
+        self.assertEqual(self.post('environment',{})['listener'],'127.0.0.1')
+        self.assertIn(b'setupSteps',urlopen(self.base+'/setup.js').read())
         d=self.post('demo',{});f=d['findings'][0]
         self.assertEqual(self.post('verify',{'finding':f,'case':'xss'})['status'],'validated')
         self.assertEqual(self.post('retest',{'finding':f,'case':'xss'})['status'],'false_positive')

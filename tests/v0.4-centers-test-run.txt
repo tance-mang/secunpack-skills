@@ -1,0 +1,47 @@
+Command: python -m unittest discover -s tests -v
+test_bridge_protocol (test_bridge.BridgeTests.test_bridge_protocol) ... ok
+test_analysis_import (test_centers.CenterTests.test_analysis_import) ... ok
+test_lab_crud_and_network (test_centers.CenterTests.test_lab_crud_and_network) ... ok
+test_launch_failure_and_timeout (test_centers.CenterTests.test_launch_failure_and_timeout) ... ok
+test_mqtt_rejects_unconfirmed_and_remote (test_centers.CenterTests.test_mqtt_rejects_unconfirmed_and_remote) ... ok
+test_paths_and_persistence (test_centers.CenterTests.test_paths_and_persistence) ... ok
+test_restore_confirmation_mock (test_centers.CenterTests.test_restore_confirmation_mock) ... ok
+test_version_failure (test_centers.CenterTests.test_version_failure) ... ok
+test_lab_lifecycle (test_integrations.IntegrationTests.test_lab_lifecycle) ... ok
+test_missing_tool (test_integrations.IntegrationTests.test_missing_tool) ... ok
+test_mock_ai_budget (test_integrations.IntegrationTests.test_mock_ai_budget) ... ok
+test_server_and_client_are_loopback_only_and_complete (test_local_lab.LocalLabIntegrationTests.test_server_and_client_are_loopback_only_and_complete) ... ok
+test_atomic_rejection (test_research.ResearchTests.test_atomic_rejection) ... ok
+test_end_to_end_and_ui (test_research.ResearchTests.test_end_to_end_and_ui) ... 127.0.0.1 - - [07/Dec/2026 10:04:37] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [07/Dec/2026 10:04:37] "GET /report/2/3 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Dec/2026 10:04:37] code 403, message Forbidden
+127.0.0.1 - - [07/Dec/2026 10:04:37] "GET / HTTP/1.1" 403 -
+ok
+test_parsers (test_research.ResearchTests.test_parsers) ... ok
+test_redaction (test_research.ResearchTests.test_redaction) ... ok
+test_scope (test_research.ResearchTests.test_scope) ... ok
+test_unknown_policy (test_research.ResearchTests.test_unknown_policy) ... ok
+test_cookie_flags (test_web_lab.WebLabIntegrationTests.test_cookie_flags) ... ok
+test_homepage (test_web_lab.WebLabIntegrationTests.test_homepage) ... ok
+test_local_sqli_demo_contrasts_unsafe_and_parameterized (test_web_lab.WebLabIntegrationTests.test_local_sqli_demo_contrasts_unsafe_and_parameterized) ... ok
+test_parameterized_query_page (test_web_lab.WebLabIntegrationTests.test_parameterized_query_page) ... ok
+test_unknown_route_404 (test_web_lab.WebLabIntegrationTests.test_unknown_route_404) ... ok
+test_xss_safe_output_escapes_markup (test_web_lab.WebLabIntegrationTests.test_xss_safe_output_escapes_markup) ... ok
+test_complete_without_ai (test_workbench.WorkbenchTests.test_complete_without_ai) ... ok
+test_security (test_workbench.WorkbenchTests.test_security) ... ok
+test_tools_do_not_claim_connection (test_workbench.WorkbenchTests.test_tools_do_not_claim_connection) ... ok
+test_duplicates (test_workflow.WorkflowTests.test_duplicates) ... ok
+test_exclusion (test_workflow.WorkflowTests.test_exclusion) ... ok
+test_failure_and_schema (test_workflow.WorkflowTests.test_failure_and_schema) ... ok
+test_fixed_xss (test_workflow.WorkflowTests.test_fixed_xss) ... ok
+test_nested_schema (test_workflow.WorkflowTests.test_nested_schema) ... ok
+test_policy_validation_and_unknown_severity (test_workflow.WorkflowTests.test_policy_validation_and_unknown_severity) ... ok
+test_retest_requires_baseline (test_workflow.WorkflowTests.test_retest_requires_baseline) ... ok
+test_sqli_report (test_workflow.WorkflowTests.test_sqli_report) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 15.533s
+
+OK
+
+Exit: 0

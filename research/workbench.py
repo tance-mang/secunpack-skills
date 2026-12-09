@@ -1,7 +1,6 @@
 """Local UI adapter. No arbitrary command or file-read endpoint."""
 import json
 import secrets
-import shutil
 import subprocess
 from pathlib import Path
 from http.server import HTTPServer, BaseHTTPRequestHandler
@@ -10,22 +9,6 @@ from .validation import verify
 
 MAX_BODY = 2 * 1024 * 1024
 ROOT = Path(__file__).resolve().parent
-
-
-def tools_status():
-    result = []
-    for name in ('nuclei', 'tshark'):
-        path = shutil.which(name)
-        item = dict(name=name, detected=bool(path), version=None, connected=False, capabilities=['offline-import'])
-        if path:
-            try:
-                r = subprocess.run([path, '-version' if name == 'nuclei' else '--version'], capture_output=True, timeout=5)
-                item['version'] = r.stdout.decode('utf-8','replace')[:500]
-                item['version_test_ok'] = r.returncode == 0
-            except (OSError, subprocess.TimeoutExpired): item['error'] = '版本检查失败或超时'
-        result.append(item)
-    result.append(dict(name='Burp',detected=None,connected=False,capabilities=['HTTP history XML import'],note='文件导入不代表实时连接；桥接尚未实现'))
-    return result
 
 
 def server(path, port=8790):
@@ -38,6 +21,8 @@ def server(path, port=8790):
     from .lab import Lab
     connectors={name:Connector(name) for name in ("nuclei","tshark")}
     lab=Lab()
+    from lab_manager.services import Broker
+    broker=Broker()
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args): pass
         def reply(self, status, data, mime='application/json'):
@@ -49,8 +34,8 @@ def server(path, port=8790):
         def host_ok(self): return self.headers.get('Host') == f'127.0.0.1:{self.server.server_port}'
         def do_GET(self):
             if not self.host_ok(): self.reply(403,{'error':'非法 Host'}); return
-            if self.path in ('/','/app.js','/style.css'):
-                name,mime = {'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}[self.path]
+            if self.path in ('/','/app.js','/setup.js','/style.css'):
+                name,mime = {'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/setup.js':('setup.js','text/javascript'),'/style.css':('style.css','text/css')}[self.path]
                 self.reply(200,(ROOT/'ui'/name).read_text(encoding='utf-8'),mime);return
             if self.path == '/api/state':
                 s=Store(path)
@@ -67,13 +52,71 @@ def server(path, port=8790):
                 size=int(self.headers.get('Content-Length','0'))
                 if size <= 0 or size > MAX_BODY: self.reply(413,{'error':'文件或请求超过 2 MiB'});return
                 if self.headers.get('Content-Type') != 'application/json': raise ValueError('需要 JSON 请求')
-                data=json.loads(self.rfile.read(size)); s=Store(path)
+                data=json.loads(self.rfile.read(size))
+                if not isinstance(data,dict): raise ValueError('请求必须为对象')
+                s=Store(path)
                 try: result=self.action(s,data)
                 finally:s.db.close()
                 self.reply(200,{'result':result})
-            except (ValueError,KeyError,TypeError,OSError) as exc:self.reply(400,{'error':str(exc)})
+            except (ValueError,KeyError,TypeError,OSError,subprocess.TimeoutExpired) as exc:self.reply(400,{'error':str(exc)})
         def action(self,s,d):
             action=self.path
+            from .workflow import Workflow
+            flow=Workflow(s)
+            if action == '/api/workflow-create': return flow.create(int(d['task']),int(d['finding']),int(d['policy']),d['case'])
+            if action == '/api/workflow-step': return flow.advance(int(d['id']),d.get('confirmed') is True)
+            if action == '/api/workflow-control': return flow.control(int(d['id']),d['action'])
+            if action == '/api/evidence-report':
+                from .reports import report
+                return report(s,int(d['id']),d.get('format','markdown'))
+            if action == '/api/skills':
+                return [{'name':p.parent.name,'markdown':p.read_text(encoding='utf-8-sig')} for p in sorted((ROOT.parent/'skills').glob('*/SKILL.md'))]
+            if action == '/api/ai-test':
+                if not provider.config: raise ValueError('请先配置 Provider')
+                provider.pending='Connection test only. Reply OK.'
+                return provider.send()
+            if action == '/api/ai-cancel': provider.pending=None; return {'cancelled':True}
+
+            from connectors.registry import Registry
+            from lab_manager.registry import Manager
+            registry=Registry(s.db); manager=Manager(s.db,registry)
+            if action == "/api/service-web":
+                from lab_manager.services import check_web
+                return check_web(d['url'])
+            if action == "/api/service-port":
+                from lab_manager.services import check_port
+                return check_port(d['port'])
+            if action == "/api/broker-start": return broker.start(registry.path('mosquitto'),d.get('port',18883))
+            if action == "/api/broker-stop": return broker.stop()
+            if action == "/api/broker-status": return broker.status()
+            if action == "/api/reverse":
+                from connectors.reverse import analyze
+                s.get(int(d['task']),'task')
+                result=analyze(registry,d['data'])
+                with s.db: ident=s.add('analysis',{'task':int(d['task']),'tool':'ghidra','data':result})
+                return {'evidence':ident,'analysis':result}
+            if action == "/api/mqtt":
+                from connectors.mqtt import execute
+                s.get(int(d["task"]),"task")
+                if s.get(int(d["task"]),"task")["status"] != "active": raise ValueError("任务已暂停")
+                result=execute(registry,d)
+                with s.db: s.add("mqtt",{"task":int(d["task"]),"result":result})
+                return result
+            if action == "/api/center-list": return registry.all()
+            if action == "/api/center-config": return registry.configure(d["name"],d["path"])
+            if action == "/api/center-open": return registry.open_application(d["name"])
+            if action == "/api/center-test": return registry.test_connection(d["name"])
+            if action == "/api/center-import":
+                s.get(int(d["task"]),"task")
+                result=registry.import_data(d["name"],d["text"])
+                with s.db: ident=s.add("analysis",{"task":int(d["task"]),"tool":d["name"],"data":result})
+                return {"evidence":ident}
+            if action == "/api/labs-templates": return json.loads((ROOT.parent/"lab_manager/templates/catalog.json").read_text(encoding="utf-8"))
+            if action == "/api/labs-list": return manager.list()
+            if action == "/api/labs-save": return manager.save(d["data"],d.get("id"))
+            if action == "/api/labs-copy": return manager.save(manager.get(d["id"]))
+            if action == "/api/labs-delete": return manager.delete(d["id"])
+            if action == "/api/labs-vm": return manager.vm(d["id"],d["action"],d.get("snapshot",""),d.get("confirmation"))
             if action == '/api/lab-start': return lab.start()
             if action == '/api/lab-stop': return lab.stop()
             if action == '/api/lab-status': return lab.status()
@@ -81,7 +124,8 @@ def server(path, port=8790):
             if action == '/api/tool-test': return connectors[d['name']].test_connection()
             if action == '/api/pcap':
                 s.get(int(d['task']),'task')
-                result=connectors['tshark'].import_data(d['data'])
+                connectors['tshark'].path=registry.path('tshark')
+                result=connectors['tshark'].import_data(d['data'],d.get('protocol','all'))
                 with s.db: ident=s.add('capture',{'task':int(d['task']),'source':'tshark-offline','data':result})
                 return {'evidence':ident,'parsed':result}
             if action == '/api/ai-config': return provider.configure(d)
@@ -95,7 +139,7 @@ def server(path, port=8790):
                 import time
                 bridge.last_seen=time.time(); return bridge.status()
             if action == '/bridge/records': return bridge.receive(s,d)
-            if action == '/api/tools':return tools_status()
+            if action == '/api/tools':return registry.all()
             if action == '/api/task':return s.task(d['title'],d['authorization'],d['scope'],d.get('prohibited',[]))
             if action == '/api/edit':
                 t=s.get(d['task'],'task')
@@ -104,7 +148,12 @@ def server(path, port=8790):
                 t.update(title=d['title'],status=d['status'])
                 with s.db:s.db.execute('UPDATE records SET data=? WHERE id=?',(json.dumps(t,ensure_ascii=False),int(d['task'])))
                 return t
-            if action == '/api/import':return s.ingest(int(d['task']),d['text'],d['format'])
+            if action == '/api/import':
+                if d['format'] == 'burp-xml': return s.ingest_burp_summary(int(d['task']),d['text'])
+                return s.ingest(int(d['task']),d['text'],d['format'])
+            if action == '/api/environment':
+                import platform
+                return {'python':platform.python_version(),'platform':platform.system(),'listener':'127.0.0.1','ai_optional':True,'database':'本机 SQLite'}
             if action == '/api/policy':return s.policy(int(d['task']),d['text'])
             if action in ('/api/verify','/api/retest'):return verify(s,int(d['finding']),d['case'],action.endswith('retest'))
             if action == '/api/check':return s.check(int(d['finding']),int(d['policy']))
@@ -119,6 +168,7 @@ def server(path, port=8790):
     class LocalServer(HTTPServer):
         def server_close(self):
             lab.stop()
+            broker.stop()
             super().server_close()
     return LocalServer(('127.0.0.1',port),Handler)
 

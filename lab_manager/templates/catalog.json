@@ -1,0 +1,120 @@
+[
+  {
+    "name": "Web 本机对照",
+    "category": "web",
+    "required_tools": [
+      "Python"
+    ],
+    "required_vms": [],
+    "network": "hostonly",
+    "ports": [
+      8787
+    ],
+    "steps": [
+      "启动内置实验",
+      "检查首页",
+      "导入线索",
+      "运行 SQLi/XSS 验证",
+      "复测安全实现",
+      "生成草稿"
+    ],
+    "health": "127.0.0.1:8787",
+    "baseline_snapshot": null,
+    "restore": "内存实验重启",
+    "skills": [
+      "sec-web",
+      "sec-verify",
+      "sec-retest"
+    ],
+    "tests": [
+      "test_workflow"
+    ]
+  },
+  {
+    "name": "Kali 网络分析",
+    "category": "network",
+    "required_tools": [
+      "vmware",
+      "vmrun",
+      "tshark"
+    ],
+    "required_vms": [
+      "用户登记 Kali"
+    ],
+    "network": "hostonly",
+    "ports": [],
+    "steps": [
+      "登记隔离 VMX",
+      "创建基准快照",
+      "启动虚拟机",
+      "手工生成授权实验流量并保存 pcapng",
+      "导入 TShark",
+      "分析与报告"
+    ],
+    "health": "vmrun list",
+    "baseline_snapshot": null,
+    "restore": "手工选择基准快照并二次确认",
+    "skills": [
+      "sec-trace"
+    ],
+    "tests": [
+      "test_centers"
+    ]
+  },
+  {
+    "name": "Reverse 无害样本",
+    "category": "reverse",
+    "required_tools": [
+      "ida 或 ghidra"
+    ],
+    "required_vms": [],
+    "network": "hostonly",
+    "ports": [],
+    "steps": [
+      "自行编译 examples/reverse/sample.c",
+      "在 IDA/Ghidra 中打开",
+      "使用导出脚本或手工导出分析 JSON",
+      "导入证据归档"
+    ],
+    "health": "工具版本检查",
+    "baseline_snapshot": null,
+    "restore": "关闭临时分析项目",
+    "skills": [
+      "sec-explain",
+      "sec-report"
+    ],
+    "tests": []
+  },
+  {
+    "name": "本机 MQTT",
+    "category": "iot",
+    "required_tools": [
+      "mosquitto",
+      "mqttx-cli",
+      "tshark"
+    ],
+    "required_vms": [],
+    "network": "hostonly",
+    "ports": [
+      1883
+    ],
+    "steps": [
+      "手工启动只监听本机的 Mosquitto",
+      "配置 MQTTX CLI",
+      "确认 Broker/Topic/QoS/版本",
+      "连接、发布、限时订阅",
+      "导入抓包",
+      "归档消息"
+    ],
+    "health": "MQTTX conn 输出人工复核",
+    "baseline_snapshot": null,
+    "restore": "停止自行启动的 Broker",
+    "skills": [
+      "sec-trace",
+      "sec-report"
+    ],
+    "tests": [
+      "test_centers"
+    ]
+  }
+]

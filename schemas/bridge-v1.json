@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SecUnpack Bridge v1 selected HTTP records",
+  "type": "object",
+  "required": ["task", "records"],
+  "properties": {
+    "task": {"type": "integer", "minimum": 1},
+    "records": {
+      "type": "array", "minItems": 1, "maxItems": 100,
+      "items": {
+        "type": "object", "required": ["url", "request"],
+        "properties": {
+          "url": {"type": "string", "format": "uri"},
+          "request": {"type": "string", "contentEncoding": "base64"},
+          "response": {"type": ["string", "null"], "contentEncoding": "base64"},
+          "time": {"type": ["string", "null"]},
+          "source": {"type": "string"},
+          "method": {"type": "string"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": "TShark (Wireshark) 4.6.10 (v4.6.10-0-geac916f07299).",
+  "source": "synthetic loopback DNS pcap; no live capture",
+  "result": {
+    "columns": [
+      "time",
+      "protocol",
+      "src",
+      "dst",
+      "tcp_src",
+      "tcp_dst",
+      "udp_src",
+      "udp_dst"
+    ],
+    "rows": [
+      [
+        "1700000000.000000000",
+        "DNS",
+        "127.0.0.1",
+        "127.0.0.1",
+        "",
+        "",
+        "53000",
+        "53"
+      ]
+    ]
+  }
+}

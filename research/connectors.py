@@ -15,13 +15,15 @@ class Connector:
     def capabilities(self):return ['offline-pcap'] if self.name=='tshark' else ['json-import','no-active-scan']
     def test_connection(self):return {'version':self.version(),'connected':False,'functional_test':'version command only'}
     def disconnect(self):return {'connected':False,'note':'无持久进程或连接'}
-    def import_data(self,data):
+    def import_data(self,data,protocol='all'):
         if self.name!='tshark':raise ValueError('Nuclei 使用统一 JSON 导入')
+        if protocol not in ('all','dns','tcp','http','icmp','mqtt'):raise ValueError('不支持的协议过滤')
         self.version();raw=base64.b64decode(data,validate=True)
         if len(raw)>1024*1024 or raw[:4] not in (b'\xd4\xc3\xb2\xa1',b'\xa1\xb2\xc3\xd4',b'\x0a\x0d\x0d\x0a',b'\x4d\x3c\xb2\xa1',b'\xa1\xb2\x3c\x4d'):raise ValueError('非支持的 pcap/pcapng，或超过 1 MiB')
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'input.pcap';p.write_bytes(raw)
             args=[self.path,'-n','-r',str(p),'-c','1000','-T','fields']
+            if protocol!='all':args+=['-Y',protocol]
             for field in ('frame.time_epoch','_ws.col.Protocol','ip.src','ip.dst','tcp.srcport','tcp.dstport','udp.srcport','udp.dstport'):args+=['-e',field]
             r=subprocess.run(args,capture_output=True,timeout=15)
         if r.returncode:raise ValueError('TShark 拒绝抓包格式')

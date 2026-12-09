@@ -5,7 +5,7 @@
 
 SecUnpack 提供开放式 Agent Skills、安全实验学习路径，以及面向个人安全研究员的轻量离线研究工作流。V0.3 在保留教学内容的基础上，新增本地任务、扫描结果导入、证据索引、政策预检查和报告草稿。它不以“让 AI 替用户完成攻击”为目标，而是让 AI 带领用户理解系统与 Web 应用的运行机制、观察实验现象、分析证据、学习防御，并通过小挑战检查是否真正掌握。
 
-**当前版本：** `v0.3.0`
+**当前版本：** `V0.4 集成候选版`（逐工具实际验收状态见下方矩阵）
 **学习路径：** Windows 程序行为分析 · Web 安全与漏洞原理（V0.2 新增）  
 **文档语言：** 中文（稳定后补充英文）  
 **依赖：** Python 3.10+（两套本地实验均只使用标准库；核心 Skills 是 Markdown）
@@ -24,10 +24,22 @@ SecUnpack 提供开放式 Agent Skills、安全实验学习路径，以及面向
 - 不是杀毒软件、EDR、漏洞扫描器或自动渗透工具。
 - 不会分析或运行真实恶意软件。
 - 不会扫描公网、连接第三方服务器、提权、持久化、隐藏进程或关闭安全软件。
-- 不是一个可以部署的服务。Web 教学应用故意保留脆弱页面，只允许本机回环访问。
+- 工作台和故意脆弱的 Web 教学应用只允许本机回环访问，不支持对外部署。
 - 不保证每个 AI 客户端都能自动发现 Skills。是否支持自动加载，取决于宿主；不支持时可以手动提供 `SKILL.md` 和对应参考资料。
 
-## V0.3 研究工作流
+## V0.4 本地可视化工作台
+
+Windows 双击 `Start-SecUnpack.cmd`，浏览器访问 `http://127.0.0.1:8790/`。首次运行向导可检查环境、检测工具、跳过 AI、创建演示项目并启动本机实验。不需要 API Key、账户或外部安全工具。
+
+六个入口：研究、工具、靶场、AI、学习 / Skills、报告。支持任务管理、Burp XML / Nuclei 导入、证据复核、本机验证、政策预检查与报告；新增工具路径配置、VMX 靶场登记、固定步骤工作流和 Markdown / JSON / HTML 证据报告。Burp Bridge 独立 JAR 见 [release](release/)。
+
+本轮最终 Python 测试 **40 项通过**；真实 TShark 4.6.10 离线样本解析通过。Burp GUI、真实 AI、IDA/Ghidra 分析、MQTT 实际消息及 VMware 快照生命周期尚未验收，不能称为全部工具已连接。自动化 Mock 与真实工具结果分列记录。
+
+- [安装与启动](docs/INSTALL.md) · [工具连接能力](docs/TOOL-CONNECTORS.md) · [靶场操作](docs/LABS.md)
+- [Skills 与工作流](docs/SKILLS.md) · [隐私与 AI](docs/PRIVACY.md) · [发布与回滚](docs/RELEASE.md)
+- [逐工具验收矩阵](docs/acceptance-matrix.md) · [实际验收报告](docs/acceptance-report.md) · [Windows 手动验收](docs/ACCEPTANCE.md)
+
+### 原有 V0.3 离线入口（保留）
 
 导入已有扫描结果 → 保存疑似线索及 HTTP 证据 → 核对结构化项目规则 → 生成 Markdown 草稿 → 本地页面查看。无需 API Key，只使用 Python 标准库与 SQLite。
 

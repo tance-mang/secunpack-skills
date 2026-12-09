@@ -16,7 +16,7 @@
 
 ## 降级与未实现
 
-固定Web工作流可停止后续步骤，不能即时取消已运行同步进程。TShark缺失时当前返回明确错误，尚未实现只存pcap而不解析、从工作台打开原抓包。逆向C样例源码已提供，本机GCC已编译PE（未运行），尚未完成IDA/Ghidra联合验收。MQTT离线消息样例与真实收发未验收。网络拓扑目前显示配置关系，未实现交互拓扑图。报告HTML可打印PDF，无独立PDF引擎。未经确认的Yakit私有接口、自动扫描、任意远程命令、自动赏金提交不支持。
+固定Web工作流可停止后续步骤，不能即时取消已运行同步进程。TShark缺失时现可保存抓包原始字节并标记unavailable，配置工具后重新解析。支持确认后下载原文件，再用本机Wireshark打开；不通过接口读取任意文件路径。逆向C样例源码已提供，本机GCC已编译PE（未运行），尚未完成IDA/Ghidra联合验收。MQTT离线消息样例与真实收发未验收。网络拓扑目前显示配置关系，未实现交互拓扑图。报告HTML可打印PDF，无独立PDF引擎。未经确认的Yakit私有接口、自动扫描、任意远程命令、自动赏金提交不支持。
 
 ## 发布边界
 
@@ -26,3 +26,7 @@
 ## 补充实际运行
 
 TShark pcapng与all/dns/tcp/http/icmp/mqtt固定过滤已通过，首次版本命令5秒超时，重试通过：tests/tshark-pcapng-real-result.json。无害sample.c由本机GCC成功编译为sample.exe，未执行：tests/reverse-build-result.json。前端app.js/setup.js均通过node --check。
+
+## 抓包归档增补
+
+新增capture_bytes表保存原始BLOB，展示/报告仅含元数据与SHA256。支持同任务按字节哈希去重、未安装工具降级、失败保留原文件、重新解析和明确确认后的下载。无TShark路径和失败/重试使用Mock验证；真实TShark验收沿用独立实际运行记录，不将Mock计为真实解析。全量测试记录：tests/capture-archive-test-run.txt。新增下载按钮尚未完整GUI验收。

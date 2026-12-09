@@ -122,12 +122,13 @@ def server(path, port=8790):
             if action == '/api/lab-status': return lab.status()
             if action == '/api/tool-config': return connectors[d['name']].configure(d['path'])
             if action == '/api/tool-test': return connectors[d['name']].test_connection()
-            if action == '/api/pcap':
-                s.get(int(d['task']),'task')
+            if action in ('/api/pcap','/api/pcap-parse','/api/pcap-export'):
+                from .captures import Captures
+                captures=Captures(s)
                 connectors['tshark'].path=registry.path('tshark')
-                result=connectors['tshark'].import_data(d['data'],d.get('protocol','all'))
-                with s.db: ident=s.add('capture',{'task':int(d['task']),'source':'tshark-offline','data':result})
-                return {'evidence':ident,'parsed':result}
+                if action == '/api/pcap-export':return captures.export(int(d['id']),d.get('confirmed'))
+                if action == '/api/pcap-parse':return captures.parse(int(d['id']),connectors['tshark'],d.get('protocol','all'))
+                return captures.import_data(int(d['task']),d['data'],connectors['tshark'],d.get('protocol','all'))
             if action == '/api/ai-config': return provider.configure(d)
             if action == '/api/ai-preview': return provider.preview(s.get(int(d['finding']),'finding'))
             if action == '/api/ai-send': return provider.send()

@@ -19,3 +19,5 @@ IDA 导出脚本：integrations/ida/export_analysis.py；Ghidra：integrations/g
 
 连接器结构化参数调用工具，禁止任意 Shell 接口；未实现能力明确报错。已发现路径不代表工具许可证、插件与运行环境可用。实际测试状态见 acceptance-matrix.md。
 
+
+抓包导入在没有TShark时仍保存原始证据并显示unavailable；解析失败显示failed。输入导入结果中的证据编号可重新解析或经确认下载原始文件。文件头校验不等于完整格式验证，只有解析成功才标记parsed。原始内容不会自动进入报告或AI。

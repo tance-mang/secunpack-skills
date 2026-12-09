@@ -30,3 +30,19 @@ for (const name of ['all','dns','tcp','http','icmp','mqtt']) {
   const option = document.createElement('option'); option.value = name; option.textContent = name === 'all' ? '全部协议' : name.toUpperCase(); protocol.append(option);
 }
 $('pcap').before(protocol);
+const captureId = document.createElement('input'); captureId.id = 'capture-id'; captureId.type = 'number'; captureId.placeholder = '抓包证据编号（导入结果中查看）';
+const retryCapture = document.createElement('button'); retryCapture.textContent = '重新解析已存抓包';
+retryCapture.onclick = () => act('pcap-parse',{id:captureId.value,protocol:protocol.value});
+const downloadCapture = document.createElement('button'); downloadCapture.textContent = '下载原始抓包';
+downloadCapture.onclick = async () => {
+  if (!confirm('原始抓包未脱敏，可能含凭据与个人信息。确认仅下载到本机？')) return;
+  try {
+    const response = await fetch('/api/pcap-export',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({id:captureId.value,confirmed:true})});
+    const result = await response.json(); if (!response.ok) throw Error(result.error);
+    const bytes = Uint8Array.from(atob(result.result.data),c=>c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+    const a = document.createElement('a'); a.href = url; a.download = result.result.filename; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    $('status').textContent = '原始抓包已下载；可使用本机 Wireshark 打开。';
+  } catch(e) { $('status').textContent = '下载失败：'+e.message; }
+};
+$('pcap-import').after(captureId,retryCapture,downloadCapture);
